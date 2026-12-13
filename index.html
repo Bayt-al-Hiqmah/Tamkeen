@@ -49,41 +49,24 @@
 
     <!-- <HEADER_NAV> -->
     <header class="sticky top-0 z-40 glass-panel border-b border-gold-500/20">
-        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
             <button type="button" onclick="switchView('academy')" class="flex items-center gap-2 min-w-0 text-left">
                 <span class="text-lg shrink-0">🕌</span>
-                <span id="brand-title" class="font-serif font-bold text-white text-xs sm:text-base tracking-wide truncate">Bayt al-Hikmah</span>
+                <span id="brand-title" class="font-serif font-bold text-white text-sm sm:text-base tracking-wide truncate">Bayt al-Hikmah</span>
             </button>
 
-            <div class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-                <button type="button" onclick="switchView('academy')" id="tab-academy" data-i18n="nav_academy" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-gold-500 text-slate-950 transition-colors">
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="switchView('academy')" id="tab-academy" data-i18n="nav_academy" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold-500 text-slate-950 transition-colors">
                     Academy
                 </button>
-                <button type="button" onclick="switchView('seerah')" id="tab-seerah" data-i18n="nav_seerah" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition-colors">
-                    Seerah
-                </button>
-                <button type="button" onclick="switchView('aqeedah')" id="tab-aqeedah" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition-colors">
-                    Aqeedah
-                </button>
-                <button type="button" onclick="switchView('anbiya')" id="tab-anbiya" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition-colors">
-                    Anbiyā'
-                </button>
-                <button type="button" onclick="switchView('dalail')" id="tab-dalail" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-gold-500/15 text-gold-300 border border-gold-500/30 hover:bg-gold-500/25 transition-colors">
-                    Dalā'il
-                </button>
-                <button type="button" onclick="switchView('science')" id="tab-science" data-i18n="nav_science" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition-colors">
-                    Science Hub
-                </button>
-                <button type="button" onclick="switchView('tamkeen')" id="tab-tamkeen" data-i18n="nav_tamkeen" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-colors">
-                    Al-Tamkeen
-                </button>
-                <button type="button" onclick="cycleLanguage()" id="lang-switcher-btn" aria-label="Switch Language" class="px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-slate-900 text-gold-400 border border-slate-700 hover:border-gold-500/50 transition-colors">
+                <button type="button" onclick="cycleLanguage()" id="lang-switcher-btn" aria-label="Switch Language" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-gold-400 border border-slate-700 hover:border-gold-500/50 transition-colors">
                     EN ▾
                 </button>
             </div>
         </div>
     </header>
     <!-- </HEADER_NAV> -->
+
 
     <!-- Main Container -->
     <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8">
