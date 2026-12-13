@@ -1,0 +1,35 @@
+/* ========================================================= */
+/* BAYT AL-HIKMAH — SANCTUARY THEME STYLESHEET               */
+/* ========================================================= */
+
+body {
+    background-color: #070B14;
+    background-image:
+        radial-gradient(circle at 12% 14%, rgba(212, 175, 55, 0.07) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.035) 0%, transparent 52%);
+    color: #E2E8F0;
+}
+.glass-panel {
+    background: rgba(11, 18, 32, 0.84);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(212, 175, 55, 0.16);
+}
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+@keyframes pulseRing {
+    0% { transform: scale(0.9); opacity: 0.9; }
+    70% { transform: scale(2.1); opacity: 0; }
+    100% { transform: scale(2.1); opacity: 0; }
+}
+.pin-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulseRing 2s infinite ease-out;
+}
