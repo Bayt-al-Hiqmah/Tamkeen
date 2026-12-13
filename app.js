@@ -3,12 +3,12 @@
 /* ========================================================= */
 
 import { i18nStrings, cycleLanguage } from './i18n.js';
-import { curriculumSyllabi } from '../data/curriculum.js';
-import { humanOriginsStages } from '../data/science.js';
-import { seerahMapPins, seerahMilestones } from '../data/seerah.js';
-import { dalailUnitTitles } from '../data/dalail.js';
-import { mirajProphetsData, ibrahimArcsData, anbiyaQuizQuestions, deepDiveProphetsArcs } from '../data/anbiya.js';
-import { aqeedahSchoolsData, aqeedahQuizQuestions } from '../data/aqeedah.js';
+import { curriculumSyllabi } from './curriculum.js';
+import { humanOriginsStages } from './science.js';
+import { seerahMapPins, seerahMilestones } from './seerah.js';
+import { dalailUnitTitles } from './dalail.js';
+import { mirajProphetsData, ibrahimArcsData, anbiyaQuizQuestions, deepDiveProphetsArcs } from './anbiya.js';
+import { aqeedahSchoolsData, aqeedahQuizQuestions } from './aqeedah.js';
 
 function openCurriculumDetail(key) {
     const item = curriculumSyllabi[key];
