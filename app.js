@@ -1,6 +1,16 @@
 /* ========================================================= */
 /* BAYT AL-HIKMAH — MODULAR APPLICATION ENGINE (ES MODULE)   */
 /* ========================================================= */
+// Test if app.js is executing and wire Seerah / view clicks directly
+window.__baytAppLoaded = true;
+
+document.addEventListener("click", (e) => {
+  const seerahCardBtn = e.target.closest('[onclick*="switchView(\'seerah\')"]');
+  if (seerahCardBtn && typeof window.switchView === "function") {
+    e.preventDefault();
+    window.switchView("seerah");
+  }
+});
 
 import { i18nStrings, cycleLanguage } from './i18n.js';
 import { curriculumSyllabi } from './curriculum.js';
