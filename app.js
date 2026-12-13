@@ -353,12 +353,6 @@ function switchView(viewName) {
     const tamkeenView = document.getElementById('al-tamkeen-view');
 
     const tabAcademy = document.getElementById('tab-academy');
-    const tabSeerah = document.getElementById('tab-seerah');
-    const tabAqeedah = document.getElementById('tab-aqeedah');
-    const tabAnbiya = document.getElementById('tab-anbiya');
-    const tabDalail = document.getElementById('tab-dalail');
-    const tabScience = document.getElementById('tab-science');
-    const tabTamkeen = document.getElementById('tab-tamkeen');
 
     academyView.classList.add('hidden');
     seerahView.classList.add('hidden');
@@ -368,35 +362,27 @@ function switchView(viewName) {
     scienceView.classList.add('hidden');
     tamkeenView.classList.add('hidden');
 
-    if (tabAcademy) tabAcademy.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-gold-500/40 transition-colors';
-    if (tabSeerah) tabSeerah.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition-colors';
-    if (tabAqeedah) tabAqeedah.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition-colors';
-    if (tabAnbiya) tabAnbiya.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition-colors';
-    if (tabDalail) tabDalail.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-gold-500/15 text-gold-300 border border-gold-500/30 hover:bg-gold-500/25 transition-colors';
-    if (tabScience) tabScience.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition-colors';
-    if (tabTamkeen) tabTamkeen.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-colors';
-
     if (viewName === 'tamkeen') {
         tamkeenView.classList.remove('hidden');
-        if (tabTamkeen) tabTamkeen.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-400 text-slate-950 transition-colors';
     } else if (viewName === 'anbiya') {
         if (anbiyaView) anbiyaView.classList.remove('hidden');
-        if (tabAnbiya) tabAnbiya.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-gold-400 text-slate-950 transition-colors';
     } else if (viewName === 'dalail') {
         if (dalailView) dalailView.classList.remove('hidden');
-        if (tabDalail) tabDalail.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-gold-400 text-slate-950 transition-colors';
     } else if (viewName === 'aqeedah') {
         if (aqeedahView) aqeedahView.classList.remove('hidden');
-        if (tabAqeedah) tabAqeedah.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-gold-400 text-slate-950 transition-colors';
     } else if (viewName === 'seerah') {
         seerahView.classList.remove('hidden');
-        if (tabSeerah) tabSeerah.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-gold-400 text-slate-950 transition-colors';
     } else if (viewName === 'science') {
         scienceView.classList.remove('hidden');
-        if (tabScience) tabScience.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-cyan-400 text-slate-950 transition-colors';
     } else {
         academyView.classList.remove('hidden');
-        if (tabAcademy) tabAcademy.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-gold-500 text-slate-950 transition-colors';
+    }
+
+    if (tabAcademy) {
+        const isHome = !viewName || viewName === 'academy';
+        tabAcademy.className = isHome
+            ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold-500 text-slate-950 transition-colors'
+            : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700 hover:border-gold-500/50 transition-colors';
     }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -585,6 +571,7 @@ function renderAnbiyaModule() {
             </div>
         </div>
     `;
+} // <-- FIXED: Closing brace for renderAnbiyaModule()
 
 let activeDeepDiveProphetKey = 'ibrahim';
 let activeDeepDiveArcIdx = 0;
