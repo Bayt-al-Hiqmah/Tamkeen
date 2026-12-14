@@ -12,6 +12,10 @@ document.addEventListener("click", (e) => {
   }
 });
 
+// At the very top of app.js — single place to update if the folder changes
+const BASE_URL = 'https://bayt-al-hiqmah.github.io/Tamkeen';
+
+// Static ES imports must sit at top level (they use app.js's own folder: /Tamkeen/...)
 import { i18nStrings, cycleLanguage } from './i18n.js';
 import { curriculumSyllabi } from './curriculum.js';
 import { humanOriginsStages } from './science.js';
