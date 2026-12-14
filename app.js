@@ -1,13 +1,7 @@
 /* ========================================================= */
 /* BAYT AL-HIKMAH — MODULAR APPLICATION ENGINE (ES MODULE)   */
 /* ========================================================= */
-// Test if app.js is executing and wire Seerah / view clicks directly
 
-
-// At the very top of app.js — single place to update if the folder changes
-//const BASE_URL = 'https://bayt-al-hiqmah.github.io/Tamkeen';
-
-// Static ES imports must sit at top level (they use app.js's own folder: /Tamkeen/...)
 import { i18nStrings, cycleLanguage } from 'https://bayt-al-hiqmah.github.io/Tamkeen/i18n.js';
 import { curriculumSyllabi } from 'https://bayt-al-hiqmah.github.io/Tamkeen/curriculum.js';
 import { humanOriginsStages } from 'https://bayt-al-hiqmah.github.io/Tamkeen/science.js';
@@ -15,6 +9,87 @@ import { seerahMapPins, seerahMilestones } from 'https://bayt-al-hiqmah.github.i
 import { dalailUnitTitles } from 'https://bayt-al-hiqmah.github.io/Tamkeen/dalail.js';
 import { mirajProphetsData, ibrahimArcsData, anbiyaQuizQuestions, deepDiveProphetsArcs } from 'https://bayt-al-hiqmah.github.io/Tamkeen/anbiya.js';
 import { aqeedahSchoolsData, aqeedahQuizQuestions } from 'https://bayt-al-hiqmah.github.io/Tamkeen/aqeedah.js';
+
+/* ========================================================= */
+/* TIER 3 -> TIER 2: XML LOADER FOR SEERAH (NO EXTRA .JS)     */
+/* ========================================================= */
+let seerahPinsData = seerahMapPins;
+let seerahMilestonesData = seerahMilestones;
+
+function parseSeerahXmlText(xmlText) {
+    const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+    if (doc.querySelector('parsererror')) {
+        throw new Error('Invalid seerah.xml structure');
+    }
+
+    const pins = Array.from(doc.querySelectorAll('mapPins > pin')).map(el => ({
+        id: el.getAttribute('id'),
+        name: el.getAttribute('name'),
+        arabic: el.getAttribute('arabic') || '',
+        x: Number(el.getAttribute('x')),
+        y: Number(el.getAttribute('y')),
+        color: el.getAttribute('color') || '#FBBF24',
+        eras: (el.getAttribute('eras') || '').split(',').map(s => s.trim()).filter(Boolean),
+        labelOffset: {
+            dx: Number(el.getAttribute('dx') || 8),
+            dy: Number(el.getAttribute('dy') || 4)
+        },
+        desc: el.querySelector('description')?.textContent?.trim() || ''
+    })).filter(p => p.id);
+
+    const milestones = Array.from(doc.querySelectorAll('milestones > milestone')).map(el => {
+        const arNode = el.querySelector('arabicStudy');
+        const srcNode = el.querySelector('sourceDetail');
+        const refEl = el.querySelector('ref');
+
+        return {
+            stop: el.getAttribute('stop'),
+            era: el.getAttribute('era'),
+            pinId: el.getAttribute('pinId'),
+            date: el.getAttribute('date') || '',
+            title: el.querySelector('title')?.textContent?.trim() || '',
+            location: el.querySelector('location')?.textContent?.trim() || '',
+            summary: el.querySelector('summary')?.textContent?.trim() || '',
+            ref: refEl?.textContent?.trim() || '',
+            sourceDetail: {
+                category: refEl?.getAttribute('category') || 'Primary Source',
+                citation: srcNode?.querySelector('citation')?.textContent?.trim() || '',
+                note: srcNode?.querySelector('note')?.textContent?.trim() || ''
+            },
+            arabicStudy: arNode ? {
+                arabic: arNode.querySelector('arabic')?.textContent?.trim() || '',
+                meaning: arNode.querySelector('meaning')?.textContent?.trim() || '',
+                roots: Array.from(arNode.querySelectorAll('roots > root')).map(r => ({
+                    word: r.getAttribute('word') || '',
+                    root: r.getAttribute('root') || '',
+                    meaning: r.getAttribute('meaning') || ''
+                }))
+            } : null
+        };
+    }).filter(m => m.stop);
+
+    return { pins, milestones };
+}
+
+async function hydrateSeerahFromXml(xmlUrl = './seerah.xml') {
+    try {
+        const res = await fetch(xmlUrl, { cache: 'no-store' });
+        if (!res.ok) return false;
+        const xmlText = await res.text();
+        const parsed = parseSeerahXmlText(xmlText);
+        if (parsed.pins.length > 0 && parsed.milestones.length > 0) {
+            seerahPinsData = parsed.pins;
+            seerahMilestonesData = parsed.milestones;
+            renderMapPins();
+            updateMapInspector();
+            renderSeerahTimeline();
+            return true;
+        }
+    } catch (err) {
+        console.warn('Seerah XML fallback to seerah.js:', err);
+    }
+    return false;
+}
 
 function openCurriculumDetail(key) {
     const item = curriculumSyllabi[key];
@@ -113,7 +188,7 @@ function toggleSourceReference(stopId) {
 }
 
 function openArabicStudy(stopId) {
-    const item = seerahMilestones.find(m => m.stop === stopId);
+    const item = seerahMilestonesData.find(m => String(m.stop) === String(stopId));
     const modal = document.getElementById('arabic-study-modal');
     if (!item || !item.arabicStudy || !modal) return;
 
@@ -145,7 +220,7 @@ function renderSeerahTimeline() {
     const container = document.getElementById('seerah-timeline-list');
     if (!container) return;
 
-    const filtered = seerahMilestones.filter(item => {
+    const filtered = seerahMilestonesData.filter(item => {
         const eraOk = activeSeerahEra === 'all' || item.era === activeSeerahEra;
         const pinOk = !activeMapPinId || item.pinId === activeMapPinId;
         return eraOk && pinOk;
@@ -170,7 +245,7 @@ function renderSeerahTimeline() {
     }
 
     container.innerHTML = filtered.map(item => {
-        const badge = eraBadgeMap[item.era];
+        const badge = eraBadgeMap[item.era] || eraBadgeMap.pre;
         return `
             <article class="glass-panel rounded-2xl p-5 border-slate-800/90 hover:border-gold-500/40 transition-colors space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -225,7 +300,7 @@ function renderMapPins() {
     const layer = document.getElementById('map-pins-layer');
     if (!layer) return;
 
-    layer.innerHTML = seerahMapPins.map(pin => {
+    layer.innerHTML = seerahPinsData.map(pin => {
         const isEraMatch = activeSeerahEra === 'all' || pin.eras.includes(activeSeerahEra);
         const isSelected = activeMapPinId === pin.id;
         const opacity = isEraMatch ? '1' : '0.25';
@@ -255,21 +330,22 @@ function updateMapInspector() {
     const desc = document.getElementById('inspector-desc');
     const resetBtn = document.getElementById('inspector-reset-btn');
     const clearTopBtn = document.getElementById('clear-map-pin-btn');
+    if (!badge || !arabic || !title || !desc) return;
 
     if (!activeMapPinId) {
         badge.textContent = 'Map Explorer';
         arabic.textContent = 'مَكَّة وَالمَدِينَة';
         title.textContent = 'Tap any pin on the map to filter milestones by location';
         desc.textContent = 'Explore 13 key geographic stops across Makkah, Madinah, Badr, Uhud, Hudaybiyyah, Khaybar, Tabuk, Jerusalem, and Abyssinia.';
-        resetBtn.classList.add('hidden');
-        clearTopBtn.classList.add('hidden');
+        if (resetBtn) resetBtn.classList.add('hidden');
+        if (clearTopBtn) clearTopBtn.classList.add('hidden');
         return;
     }
 
-    const pin = seerahMapPins.find(p => p.id === activeMapPinId);
+    const pin = seerahPinsData.find(p => p.id === activeMapPinId);
     if (!pin) return;
 
-    const count = seerahMilestones.filter(m =>
+    const count = seerahMilestonesData.filter(m =>
         m.pinId === pin.id && (activeSeerahEra === 'all' || m.era === activeSeerahEra)
     ).length;
 
@@ -277,8 +353,8 @@ function updateMapInspector() {
     arabic.textContent = pin.arabic;
     title.textContent = pin.name;
     desc.textContent = pin.desc;
-    resetBtn.classList.remove('hidden');
-    clearTopBtn.classList.remove('hidden');
+    if (resetBtn) resetBtn.classList.remove('hidden');
+    if (clearTopBtn) clearTopBtn.classList.remove('hidden');
 }
 
 function selectMapPin(pinId, scrollToMap = false) {
@@ -360,16 +436,16 @@ function switchView(viewName) {
 
     const tabAcademy = document.getElementById('tab-academy');
 
-    academyView.classList.add('hidden');
-    seerahView.classList.add('hidden');
+    if (academyView) academyView.classList.add('hidden');
+    if (seerahView) seerahView.classList.add('hidden');
     if (aqeedahView) aqeedahView.classList.add('hidden');
     if (anbiyaView) anbiyaView.classList.add('hidden');
     if (dalailView) dalailView.classList.add('hidden');
-    scienceView.classList.add('hidden');
-    tamkeenView.classList.add('hidden');
+    if (scienceView) scienceView.classList.add('hidden');
+    if (tamkeenView) tamkeenView.classList.add('hidden');
 
     if (viewName === 'tamkeen') {
-        tamkeenView.classList.remove('hidden');
+        if (tamkeenView) tamkeenView.classList.remove('hidden');
     } else if (viewName === 'anbiya') {
         if (anbiyaView) anbiyaView.classList.remove('hidden');
     } else if (viewName === 'dalail') {
@@ -377,11 +453,11 @@ function switchView(viewName) {
     } else if (viewName === 'aqeedah') {
         if (aqeedahView) aqeedahView.classList.remove('hidden');
     } else if (viewName === 'seerah') {
-        seerahView.classList.remove('hidden');
+        if (seerahView) seerahView.classList.remove('hidden');
     } else if (viewName === 'science') {
-        scienceView.classList.remove('hidden');
+        if (scienceView) scienceView.classList.remove('hidden');
     } else {
-        academyView.classList.remove('hidden');
+        if (academyView) academyView.classList.remove('hidden');
     }
 
     if (tabAcademy) {
@@ -443,7 +519,6 @@ window.addEventListener('scroll', () => {
     bar.style.width = `${pct}%`;
 }, { passive: true });
 
-
 /* ========================================================= */
 
 let activeProphetId = 'ibrahim';
@@ -489,7 +564,6 @@ function renderAnbiyaModule() {
                 <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">${p.role}</p>
             </div>
 
-            <!-- Quranic Text Anchor Box -->
             <div class="rounded-2xl bg-slate-950/90 border border-gold-500/30 p-4 sm:p-5 space-y-2.5">
                 <div class="flex items-center justify-between text-[11px]">
                     <span class="font-bold uppercase tracking-wider text-gold-400">Primary Āyah Anchor • ${p.anchorRef}</span>
@@ -499,9 +573,7 @@ function renderAnbiyaModule() {
                 <p class="text-xs sm:text-sm text-slate-300 italic pt-2 border-t border-slate-800/90">"${p.anchorTranslation}"</p>
             </div>
 
-            <!-- Structural Matrix: Surah Metrics & Ayah Map -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <!-- Key Surahs Table -->
                 <div class="rounded-xl bg-slate-900/85 border border-slate-800 p-4 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Key Sūrah Structural Metrics</span>
@@ -535,7 +607,6 @@ function renderAnbiyaModule() {
                     </div>
                 </div>
 
-                <!-- Ayah Occurrence Map -->
                 <div class="rounded-xl bg-slate-900/85 border border-slate-800 p-4 space-y-2.5 flex flex-col justify-between">
                     <div class="space-y-2">
                         <div class="flex items-center justify-between">
@@ -556,7 +627,6 @@ function renderAnbiyaModule() {
                 </div>
             </div>
 
-            <!-- Quranic Terminologies & Triconsonantal Roots -->
             <div class="space-y-2.5">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Scriptural Terminologies &amp; Roots (Ṣarf)</span>
@@ -577,7 +647,7 @@ function renderAnbiyaModule() {
             </div>
         </div>
     `;
-} // <-- FIXED: Closing brace for renderAnbiyaModule()
+}
 
 let activeDeepDiveProphetKey = 'ibrahim';
 let activeDeepDiveArcIdx = 0;
@@ -725,7 +795,6 @@ function renderAqeedahSchoolDetail() {
                 <span class="font-arabic text-2xl sm:text-3xl text-gold-400" dir="rtl">${s.arabic}</span>
             </div>
 
-            <!-- Founder, Origin & Geographic Spread -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
                 <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5 space-y-1">
                     <div class="text-[10px] font-bold uppercase tracking-wider text-gold-400">Founder / Key Figure</div>
@@ -741,10 +810,8 @@ function renderAqeedahSchoolDetail() {
                 </div>
             </div>
 
-            <!-- Introductory Context -->
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${s.intro}</p>
 
-            <!-- Distinguishing Methodology & Aspects -->
             <div class="space-y-2.5">
                 <div class="text-xs font-bold uppercase tracking-wider text-gold-400">Distinguishing Methodology &amp; Aspects</div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -758,7 +825,6 @@ function renderAqeedahSchoolDetail() {
                 </div>
             </div>
 
-            <!-- Terms & Roots -->
             <div class="space-y-2.5 pt-2 border-t border-slate-800/80">
                 <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Key Terminologies &amp; Roots</div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -937,29 +1003,20 @@ Object.assign(window, {
 /* ========================================================= */
 /* INITIALIZE DYNAMIC VIEWS ON LOAD                          */
 /* ========================================================= */
-renderMapPins();
-renderSeerahTimeline();
-renderHumanOriginsStages();
-renderAnbiyaModule();
-renderDeepDiveProphetTabs();
-renderIbrahimArcs();
-renderAnbiyaQuiz();
-renderAqeedahSchoolPills();
-renderAqeedahSchoolDetail();
-renderAqeedahQuiz();
+try {
+    renderMapPins();
+    renderSeerahTimeline();
+    renderHumanOriginsStages();
+    renderAnbiyaModule();
+    renderDeepDiveProphetTabs();
+    renderIbrahimArcs();
+    renderAnbiyaQuiz();
+    renderAqeedahSchoolPills();
+    renderAqeedahSchoolDetail();
+    renderAqeedahQuiz();
+} catch (err) {
+    console.error('Bayt al-Hikmah initialization error:', err);
+}
 
 
-// Add this at the bottom of app.js if keeping type="module"
-Object.assign(window, {
-    switchView,
-    cycleLanguage,
-    openCurriculumDetail,
-    filterSeerah,
-    selectMapPin,
-    selectDalailUnit,
-    selectScienceModule,
-    selectTamkeenPillar,
-    updateTamkeenChecklist,
-    openWaqfModal,
-    closeModal
-});
+hydrateSeerahFromXml('./seerah.xml');
