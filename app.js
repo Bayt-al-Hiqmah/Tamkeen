@@ -947,3 +947,19 @@ renderAnbiyaQuiz();
 renderAqeedahSchoolPills();
 renderAqeedahSchoolDetail();
 renderAqeedahQuiz();
+
+
+// Add this at the bottom of app.js if keeping type="module"
+Object.assign(window, {
+    switchView,
+    cycleLanguage,
+    openCurriculumDetail,
+    filterSeerah,
+    selectMapPin,
+    selectDalailUnit,
+    selectScienceModule,
+    selectTamkeenPillar,
+    updateTamkeenChecklist,
+    openWaqfModal,
+    closeModal
+});
