@@ -2,27 +2,19 @@
 /* BAYT AL-HIKMAH — MODULAR APPLICATION ENGINE (ES MODULE)   */
 /* ========================================================= */
 // Test if app.js is executing and wire Seerah / view clicks directly
-window.__baytAppLoaded = true;
 
-document.addEventListener("click", (e) => {
-  const seerahCardBtn = e.target.closest('[onclick*="switchView(\'seerah\')"]');
-  if (seerahCardBtn && typeof window.switchView === "function") {
-    e.preventDefault();
-    window.switchView("seerah");
-  }
-});
 
 // At the very top of app.js — single place to update if the folder changes
 const BASE_URL = 'https://bayt-al-hiqmah.github.io/Tamkeen';
 
 // Static ES imports must sit at top level (they use app.js's own folder: /Tamkeen/...)
-import { i18nStrings, cycleLanguage } from './i18n.js';
-import { curriculumSyllabi } from './curriculum.js';
-import { humanOriginsStages } from './science.js';
-import { seerahMapPins, seerahMilestones } from './seerah.js';
-import { dalailUnitTitles } from './dalail.js';
-import { mirajProphetsData, ibrahimArcsData, anbiyaQuizQuestions, deepDiveProphetsArcs } from './anbiya.js';
-import { aqeedahSchoolsData, aqeedahQuizQuestions } from './aqeedah.js';
+import { i18nStrings, cycleLanguage } from 'https://bayt-al-hiqmah.github.io/Tamkeen/i18n.js';
+import { curriculumSyllabi } from 'https://bayt-al-hiqmah.github.io/Tamkeen/curriculum.js';
+import { humanOriginsStages } from 'https://bayt-al-hiqmah.github.io/Tamkeen/science.js';
+import { seerahMapPins, seerahMilestones } from 'https://bayt-al-hiqmah.github.io/Tamkeen/seerah.js';
+import { dalailUnitTitles } from 'https://bayt-al-hiqmah.github.io/Tamkeen/dalail.js';
+import { mirajProphetsData, ibrahimArcsData, anbiyaQuizQuestions, deepDiveProphetsArcs } from 'https://bayt-al-hiqmah.github.io/Tamkeen/anbiya.js';
+import { aqeedahSchoolsData, aqeedahQuizQuestions } from 'https://bayt-al-hiqmah.github.io/Tamkeen/aqeedah.js';
 
 function openCurriculumDetail(key) {
     const item = curriculumSyllabi[key];
