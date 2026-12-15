@@ -421,8 +421,9 @@
         </div>
     </section>
 
-    <!-- ===================================================== -->
-    <!-- VIEW 6: SCIENCE & HUMAN ORIGINS HUB                   -->
+        <div data-sci-panel="origins" class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+     <!-- ===================================================== -->
+    <!-- VIEW 6: SCIENCE & HUMAN ORIGINS HUB (XML-BACKED)      -->
     <!-- ===================================================== -->
     <section id="science-hub-view" class="hidden max-w-6xl mx-auto px-4 py-8 space-y-6">
         <div class="glass-panel rounded-3xl p-6 border-cyan-500/30 space-y-4">
@@ -445,16 +446,29 @@
             </div>
         </div>
 
+        <!-- Human Origins Panel -->
         <div data-sci-panel="origins" class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
             <div id="origins-stage-buttons" class="flex gap-2 overflow-x-auto no-scrollbar"></div>
-            <div id="origins-stage-detail" class="rounded-2xl bg-slate-950/85 border border-slate-800 p-5 space-y-3"></div>
+            <div id="origins-stage-detail" class="rounded-2xl bg-slate-950/85 border border-slate-800 p-5 space-y-4"></div>
         </div>
 
-        <div data-sci-panel="astronomy" class="hidden glass-panel rounded-2xl p-5 sm:p-6 space-y-2">
-            <h2 class="text-lg font-bold text-white">Observational Astronomy &amp; Night Sky Tracking</h2>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Tracking constellations, ecliptic/planetary positions, seasonal sky visibility, and coordinate reference frames across hemispheres.</p>
+        <!-- Observational Astronomy Panel -->
+        <div data-sci-panel="astronomy" class="hidden glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+            <div id="science-astronomy-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- Science Concept Check Quiz -->
+        <div class="glass-panel rounded-2xl p-5 sm:p-6 border-cyan-500/25 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-lg font-bold text-white">Science &amp; Inquiry Concept Check</h2>
+                <span id="science-quiz-score" class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                    Interactive Drill
+                </span>
+            </div>
+            <div id="science-quiz-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
         </div>
     </section>
+
 
     <!-- ===================================================== -->
     <!-- VIEW 7: AL-TAMKEEN HUB (XML-BACKED)                   -->
