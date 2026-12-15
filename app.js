@@ -455,24 +455,232 @@ function switchView(viewName) {
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+/* ========================================================= */
+/* AL-TAMKEEN MODULE (XML-BACKED)                            */
+/* ========================================================= */
+let tamkeenPillarsData = [];
+let tamkeenChecklistItems = [];
+let tamkeenQuizQuestions = [];
+let activeTamkeenPillarKey = 'knowledge';
+let tamkeenQuizAnswers = {};
+
+async function loadTamkeenXML(url = './tamkeen.xml') {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const xmlText = await res.text();
+    const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+    if (doc.querySelector('parsererror')) throw new Error('Invalid XML in tamkeen.xml');
+
+    tamkeenPillarsData = Array.from(doc.querySelectorAll('pillars > pillar')).map(el => ({
+        key: el.getAttribute('key') || '',
+        badge: el.getAttribute('badge') || '',
+        tabLabel: el.getAttribute('tabLabel') || '',
+        title: el.querySelector('title')?.textContent?.trim() || '',
+        arabicTitle: el.querySelector('arabicTitle')?.textContent?.trim() || '',
+        summary: el.querySelector('summary')?.textContent?.trim() || '',
+        practices: Array.from(el.querySelectorAll('practices > item')).map(item => ({
+            tag: item.querySelector('tag')?.textContent?.trim() || '',
+            heading: item.querySelector('heading')?.textContent?.trim() || '',
+            detail: item.querySelector('detail')?.textContent?.trim() || '',
+            ref: item.querySelector('ref')?.textContent?.trim() || ''
+        })),
+        anchor: {
+            arabic: el.querySelector('arabicAnchor > arabic')?.textContent?.trim() || '',
+            ref: el.querySelector('arabicAnchor > ref')?.textContent?.trim() || '',
+            translation: el.querySelector('arabicAnchor > translation')?.textContent?.trim() || '',
+            roots: Array.from(el.querySelectorAll('arabicAnchor > roots > root')).map(r => ({
+                word: r.getAttribute('word') || '',
+                root: r.getAttribute('root') || '',
+                meaning: r.getAttribute('meaning') || ''
+            }))
+        }
+    }));
+
+    tamkeenChecklistItems = Array.from(doc.querySelectorAll('checklist > item')).map((el, idx) => ({
+        id: el.getAttribute('id') || `chk-${idx + 1}`,
+        text: el.textContent.trim()
+    }));
+
+    tamkeenQuizQuestions = Array.from(doc.querySelectorAll('quiz > question')).map(q => ({
+        q: q.querySelector('prompt')?.textContent?.trim() || '',
+        options: Array.from(q.querySelectorAll('option')).map(o => o.textContent.trim()),
+        correct: Number(q.getAttribute('correct') || 0),
+        explanation: q.querySelector('explanation')?.textContent?.trim() || ''
+    }));
+}
+
+function renderTamkeenPillarTabs() {
+    const container = document.getElementById('tamkeen-pillar-tabs');
+    if (!container || !tamkeenPillarsData.length) return;
+
+    container.innerHTML = tamkeenPillarsData.map(p => {
+        const isActive = p.key === activeTamkeenPillarKey;
+        return `
+            <button type="button" onclick="selectTamkeenPillar('${p.key}')"
+                class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${isActive
+                    ? 'bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20'
+                    : 'bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500/40'}">
+                ${p.tabLabel}
+            </button>
+        `;
+    }).join('');
+}
+
+function renderTamkeenPillarDetail() {
+    const box = document.getElementById('tamkeen-pillar-detail');
+    if (!box || !tamkeenPillarsData.length) return;
+
+    const p = tamkeenPillarsData.find(item => item.key === activeTamkeenPillarKey) || tamkeenPillarsData[0];
+
+    box.innerHTML = `
+        <article class="glass-panel rounded-2xl p-5 sm:p-6 border-emerald-500/35 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-400">${p.badge}</span>
+                    <h2 class="font-serif text-xl sm:text-2xl font-bold text-white mt-0.5">${p.title}</h2>
+                </div>
+                <span class="font-arabic text-2xl sm:text-3xl text-emerald-400" dir="rtl">${p.arabicTitle}</span>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${p.summary}</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                ${p.practices.map(pr => `
+                    <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col justify-between space-y-2.5">
+                        <div class="space-y-1.5">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">${pr.tag}</span>
+                            <h3 class="text-sm font-bold text-white leading-snug">${pr.heading}</h3>
+                            <p class="text-xs text-slate-300 leading-relaxed">${pr.detail}</p>
+                        </div>
+                        <div class="pt-2 border-t border-slate-800/80 text-[11px] font-medium text-gold-400">
+                            ${pr.ref}
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+
+            <div class="rounded-2xl bg-slate-950/90 border border-emerald-500/30 p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-bold uppercase tracking-wider text-emerald-400">Scriptural Anchor • ${p.anchor.ref}</span>
+                    <span class="font-arabic text-sm text-emerald-400">المِرْجِعُ القُرْآنِيّ</span>
+                </div>
+                <p class="font-arabic text-xl sm:text-2xl text-white leading-loose text-right" dir="rtl">${p.anchor.arabic}</p>
+                <p class="text-xs sm:text-sm text-slate-300 italic pt-2 border-t border-slate-800/90">"${p.anchor.translation}"</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+                    ${p.anchor.roots.map(r => `
+                        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="text-xs font-bold text-emerald-400">Root: ${r.root}</div>
+                                <div class="text-xs text-slate-300">${r.meaning}</div>
+                            </div>
+                            <span class="font-arabic text-xl text-white shrink-0" dir="rtl">${r.word}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        </article>
+    `;
+}
 
 function selectTamkeenPillar(pillarKey) {
-    document.querySelectorAll('[data-tamkeen-panel]').forEach(panel => {
-        panel.classList.toggle('hidden', panel.dataset.tamkeenPanel !== pillarKey);
-    });
-    document.querySelectorAll('[data-tamkeen-btn]').forEach(btn => {
-        const isActive = btn.dataset.tamkeenBtn === pillarKey;
-        btn.className = isActive
-            ? 'tamkeen-pillar-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-400 text-slate-950 transition-colors'
-            : 'tamkeen-pillar-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500/40 transition-colors';
-    });
+    activeTamkeenPillarKey = pillarKey;
+    renderTamkeenPillarTabs();
+    renderTamkeenPillarDetail();
+}
+
+function renderTamkeenChecklist() {
+    const container = document.getElementById('tamkeen-checklist-container');
+    if (!container || !tamkeenChecklistItems.length) return;
+
+    const saved = JSON.parse(localStorage.getItem('tamkeen_chk_state') || '{}');
+
+    container.innerHTML = tamkeenChecklistItems.map(item => `
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 transition-colors cursor-pointer">
+            <input type="checkbox" data-chk-id="${item.id}" ${saved[item.id] ? 'checked' : ''} onchange="updateTamkeenChecklist()" class="tamkeen-chk w-4 h-4 accent-emerald-400 shrink-0">
+            <span class="text-slate-200">${item.text}</span>
+        </label>
+    `).join('');
+
+    updateTamkeenChecklist();
 }
 
 function updateTamkeenChecklist() {
     const boxes = Array.from(document.querySelectorAll('.tamkeen-chk'));
-    const checkedCount = boxes.filter(b => b.checked).length;
+    const state = {};
+    let checkedCount = 0;
+
+    boxes.forEach(b => {
+        if (b.checked) {
+            checkedCount++;
+            if (b.dataset.chkId) state[b.dataset.chkId] = true;
+        }
+    });
+
+    try {
+        localStorage.setItem('tamkeen_chk_state', JSON.stringify(state));
+    } catch (_) {}
+
     const counter = document.getElementById('tamkeen-check-counter');
     if (counter) counter.textContent = `${checkedCount} / ${boxes.length} Checked`;
+}
+
+function renderTamkeenQuiz() {
+    const container = document.getElementById('tamkeen-quiz-container');
+    const scoreBadge = document.getElementById('tamkeen-quiz-score');
+    if (!container || !tamkeenQuizQuestions.length) return;
+
+    let correctCount = 0;
+    Object.keys(tamkeenQuizAnswers).forEach(k => {
+        const idx = Number(k);
+        if (tamkeenQuizAnswers[idx] === tamkeenQuizQuestions[idx].correct) correctCount++;
+    });
+
+    if (scoreBadge) {
+        const answered = Object.keys(tamkeenQuizAnswers).length;
+        scoreBadge.textContent = answered > 0 ? `Score: ${correctCount} / ${tamkeenQuizQuestions.length}` : 'Interactive Drill';
+    }
+
+    container.innerHTML = tamkeenQuizQuestions.map((item, qIdx) => {
+        const chosen = tamkeenQuizAnswers[qIdx];
+        const hasAnswered = chosen !== undefined;
+        return `
+            <div class="rounded-xl bg-slate-900/85 border border-slate-800 p-4 flex flex-col justify-between space-y-3">
+                <div class="space-y-2.5">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Question 0${qIdx + 1}</span>
+                    <p class="text-xs sm:text-sm font-semibold text-white leading-snug">${item.q}</p>
+                    <div class="space-y-1.5 pt-1">
+                        ${item.options.map((opt, oIdx) => {
+                            let btnStyle = 'bg-slate-950 border-slate-800 text-slate-300 hover:border-emerald-500/40';
+                            if (hasAnswered) {
+                                if (oIdx === item.correct) btnStyle = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold';
+                                else if (oIdx === chosen) btnStyle = 'bg-rose-500/20 border-rose-400 text-rose-200';
+                                else btnStyle = 'bg-slate-950/60 border-slate-800/60 text-slate-500';
+                            }
+                            return `
+                                <button type="button" onclick="answerTamkeenQuiz(${qIdx}, ${oIdx})"
+                                    class="w-full text-left px-3 py-2 rounded-lg border text-xs transition-colors ${btnStyle}">
+                                    ${opt}
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+                ${hasAnswered ? `
+                    <div class="pt-2 border-t border-slate-800 text-[11px] text-slate-300 leading-relaxed">
+                        <span class="font-bold ${chosen === item.correct ? 'text-emerald-400' : 'text-amber-300'}">
+                            ${chosen === item.correct ? '✓ Verified:' : '✦ Note:'}
+                        </span> ${item.explanation}
+                    </div>
+                ` : ''}
+            </div>
+        `;
+    }).join('');
+}
+
+function answerTamkeenQuiz(qIdx, oIdx) {
+    tamkeenQuizAnswers[qIdx] = oIdx;
+    renderTamkeenQuiz();
 }
 
 window.addEventListener('scroll', () => {
