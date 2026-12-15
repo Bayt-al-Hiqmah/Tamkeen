@@ -457,68 +457,49 @@
     </section>
 
     <!-- ===================================================== -->
-    <!-- VIEW 7: AL-TAMKEEN HUB                                -->
+    <!-- VIEW 7: AL-TAMKEEN HUB (XML-BACKED)                   -->
     <!-- ===================================================== -->
     <section id="al-tamkeen-view" class="hidden max-w-6xl mx-auto px-4 py-8 space-y-6">
         <div class="glass-panel rounded-3xl p-6 border-emerald-500/30 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-400">Grounded Capacity &amp; Discipline</span>
-                    <h1 class="font-serif text-2xl sm:text-4xl font-bold text-white mt-1">Al-Tamkeen Practice &amp; Checklist</h1>
+                    <h1 class="font-serif text-2xl sm:text-4xl font-bold text-white mt-1">Al-Tamkeen Practice &amp; Stewardship</h1>
                 </div>
                 <button type="button" onclick="switchView('academy')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-200 border border-slate-700 hover:border-emerald-500/40 transition-colors">
                     ← Back to Academy
                 </button>
             </div>
-            <div class="flex flex-wrap gap-2">
-                <button type="button" data-tamkeen-btn="knowledge" onclick="selectTamkeenPillar('knowledge')" class="tamkeen-pillar-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-400 text-slate-950 transition-colors">
-                    01 • Knowledge
-                </button>
-                <button type="button" data-tamkeen-btn="character" onclick="selectTamkeenPillar('character')" class="tamkeen-pillar-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500/40 transition-colors">
-                    02 • Character
-                </button>
-                <button type="button" data-tamkeen-btn="service" onclick="selectTamkeenPillar('service')" class="tamkeen-pillar-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500/40 transition-colors">
-                    03 • Stewardship
-                </button>
-            </div>
+            <div id="tamkeen-pillar-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pt-1"></div>
         </div>
 
-        <div data-tamkeen-panel="knowledge" class="glass-panel rounded-2xl p-6 space-y-2">
-            <h2 class="text-lg font-bold text-white">Pillar 01: Structured Knowledge</h2>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Consistent reading, root-level linguistic study, and verified historical/scientific referencing.</p>
-        </div>
-        <div data-tamkeen-panel="character" class="hidden glass-panel rounded-2xl p-6 space-y-2">
-            <h2 class="text-lg font-bold text-white">Pillar 02: Moral &amp; Civic Character</h2>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Truthfulness (sidq), trustworthiness (amanah), patience (sabr), and fairness in daily dealings.</p>
-        </div>
-        <div data-tamkeen-panel="service" class="hidden glass-panel rounded-2xl p-6 space-y-2">
-            <h2 class="text-lg font-bold text-white">Pillar 03: Family &amp; Community Stewardship</h2>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Upholding kinship ties, sharing useful knowledge, and contributing constructively to community well-being.</p>
-        </div>
+        <!-- Dynamic Pillar Detail Card -->
+        <div id="tamkeen-pillar-detail"></div>
 
-        <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+        <!-- Daily Study & Reflection Checklist -->
+        <div class="glass-panel rounded-2xl p-5 sm:p-6 border-emerald-500/25 space-y-4">
             <div class="flex items-center justify-between gap-2">
-                <h2 class="text-base font-bold text-white">Daily Study &amp; Reflection Checklist</h2>
+                <h2 class="text-base sm:text-lg font-bold text-white">Daily Study &amp; Reflection Checklist</h2>
                 <span id="tamkeen-check-counter" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                    0 / 3 Checked
+                    0 / 5 Checked
                 </span>
             </div>
-            <div class="space-y-2.5 text-xs sm:text-sm">
-                <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer">
-                    <input type="checkbox" onchange="updateTamkeenChecklist()" class="tamkeen-chk w-4 h-4 accent-emerald-400">
-                    <span>Review at least one Sīrah milestone, source citation, or Arabic root entry.</span>
-                </label>
-                <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer">
-                    <input type="checkbox" onchange="updateTamkeenChecklist()" class="tamkeen-chk w-4 h-4 accent-emerald-400">
-                    <span>Engage with one scientific, historical, or doctrinal study module.</span>
-                </label>
-                <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer">
-                    <input type="checkbox" onchange="updateTamkeenChecklist()" class="tamkeen-chk w-4 h-4 accent-emerald-400">
-                    <span>Apply a practical lesson of integrity, patience, or stewardship in daily life.</span>
-                </label>
+            <div id="tamkeen-checklist-container" class="space-y-2.5 text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Al-Tamkeen Concept Check Quiz -->
+        <div class="glass-panel rounded-2xl p-5 sm:p-6 border-cyan-500/25 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-lg font-bold text-white">Al-Tamkeen Concept Check</h2>
+                <span id="tamkeen-quiz-score" class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                    Interactive Drill
+                </span>
             </div>
+            <div id="tamkeen-quiz-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
         </div>
     </section>
+
+
 
     <!-- ===================================================== -->
     <!-- MODALS                                                -->
