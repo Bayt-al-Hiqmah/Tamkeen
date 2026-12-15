@@ -75,6 +75,7 @@ function closeModal(id) {
 /* ========================================================= */
 /* SCIENCE & HUMAN ORIGINS MODULE (XML-BACKED)               */
 /* ========================================================= */
+let activeOriginStageIdx = 0;
 let scienceAstronomyTopics = [];
 let scienceQuizQuestions = [];
 let scienceQuizAnswers = {};
@@ -172,6 +173,24 @@ function renderHumanOriginsStages() {
     `;
 }
 
+function selectOriginStage(idx) {
+    activeOriginStageIdx = Number(idx) || 0;
+    renderHumanOriginsStages();
+}
+
+function selectScienceModule(modKey) {
+    document.querySelectorAll('[data-sci-panel]').forEach(panel => {
+        panel.classList.toggle('hidden', panel.dataset.sciPanel !== modKey);
+    });
+
+    document.querySelectorAll('[data-sci-btn]').forEach(btn => {
+        const active = btn.dataset.sciBtn === modKey;
+        btn.className = active
+            ? 'sci-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-400 text-slate-950 transition-colors'
+            : 'sci-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-cyan-500/40 transition-colors';
+    });
+}
+
 function renderScienceAstronomy() {
     const container = document.getElementById('science-astronomy-container');
     if (!container || !scienceAstronomyTopics.length) return;
@@ -253,7 +272,6 @@ function answerScienceQuiz(qIdx, oIdx) {
     scienceQuizAnswers[qIdx] = oIdx;
     renderScienceQuiz();
 }
-
 
 /* ========================================================= */
 /* SEERAH MODULE (XML LOADER + MAP + TIMELINE)               */
@@ -586,6 +604,7 @@ function switchView(viewName) {
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
 /* ========================================================= */
 /* AL-TAMKEEN MODULE (XML-BACKED)                            */
 /* ========================================================= */
@@ -1310,6 +1329,7 @@ Object.assign(window, {
     closeModal,
     selectOriginStage,
     selectScienceModule,
+    answerScienceQuiz,
     toggleSourceReference,
     openArabicStudy,
     selectMapPin,
@@ -1319,6 +1339,7 @@ Object.assign(window, {
     answerDalailQuiz,
     selectTamkeenPillar,
     updateTamkeenChecklist,
+    answerTamkeenQuiz,
     selectMirajProphet,
     selectDeepDiveProphet,
     selectIbrahimArc,
@@ -1361,17 +1382,20 @@ async function bootstrap() {
         aqeedahQuizQuestions = aqeedahMod.aqeedahQuizQuestions || [];
     }
 
-    try {
-        await loadSeerahXML('./seerah.xml');
-    } catch (err) {
-        console.warn('Using JS fallback for Seerah data:', err.message || err);
-    }
-
-    try {
-        await loadDalailXML('./dalail.xml');
-    } catch (err) {
-        console.warn('Using fallback for Dalā\'il data:', err.message || err);
-    }
+    await Promise.all([
+        loadSeerahXML('./seerah.xml').catch(err => {
+            console.warn('Using JS fallback for Seerah data:', err.message || err);
+        }),
+        loadDalailXML('./dalail.xml').catch(err => {
+            console.warn('Using fallback for Dalā\'il data:', err.message || err);
+        }),
+        loadScienceXML('./science.xml').catch(err => {
+            console.warn('Using fallback for Science data:', err.message || err);
+        }),
+        loadTamkeenXML('./tamkeen.xml').catch(err => {
+            console.warn('Using fallback for Al-Tamkeen data:', err.message || err);
+        })
+    ]);
 
     renderMapPins();
     updateMapInspector();
@@ -1385,6 +1409,14 @@ async function bootstrap() {
     renderDalailQuiz();
 
     renderHumanOriginsStages();
+    renderScienceAstronomy();
+    renderScienceQuiz();
+
+    renderTamkeenPillarTabs();
+    renderTamkeenPillarDetail();
+    renderTamkeenChecklist();
+    renderTamkeenQuiz();
+
     renderAnbiyaModule();
     renderDeepDiveProphetTabs();
     renderIbrahimArcs();
