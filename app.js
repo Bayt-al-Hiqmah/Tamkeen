@@ -73,9 +73,56 @@ function closeModal(id) {
 }
 
 /* ========================================================= */
-/* SCIENCE & HUMAN ORIGINS                                   */
+/* SCIENCE & HUMAN ORIGINS MODULE (XML-BACKED)               */
 /* ========================================================= */
-let activeOriginStageIdx = 0;
+let scienceAstronomyTopics = [];
+let scienceQuizQuestions = [];
+let scienceQuizAnswers = {};
+
+async function loadScienceXML(url = './science.xml') {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const xmlText = await res.text();
+    const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+    if (doc.querySelector('parsererror')) throw new Error('Invalid XML in science.xml');
+
+    const xmlStages = Array.from(doc.querySelectorAll('humanOrigins > stage')).map((el, idx) => ({
+        index: Number(el.getAttribute('index') || idx),
+        era: el.getAttribute('era') || '',
+        region: el.getAttribute('region') || '',
+        title: el.querySelector('title')?.textContent?.trim() || '',
+        arabicTitle: el.querySelector('arabicTitle')?.textContent?.trim() || '',
+        summary: el.querySelector('summary')?.textContent?.trim() || '',
+        keyTakeaway: el.querySelector('keyTakeaway')?.textContent?.trim() || '',
+        evidence: Array.from(el.querySelectorAll('evidence > item')).map(item => ({
+            tag: item.querySelector('tag')?.textContent?.trim() || '',
+            heading: item.querySelector('heading')?.textContent?.trim() || '',
+            detail: item.querySelector('detail')?.textContent?.trim() || '',
+            ref: item.querySelector('ref')?.textContent?.trim() || ''
+        }))
+    }));
+
+    if (xmlStages.length) humanOriginsStages = xmlStages;
+
+    scienceAstronomyTopics = Array.from(doc.querySelectorAll('astronomy > topic')).map(el => ({
+        id: el.getAttribute('id') || '',
+        badge: el.getAttribute('badge') || '',
+        title: el.querySelector('title')?.textContent?.trim() || '',
+        arabicTitle: el.querySelector('arabicTitle')?.textContent?.trim() || '',
+        summary: el.querySelector('summary')?.textContent?.trim() || '',
+        points: Array.from(el.querySelectorAll('points > point')).map(pt => ({
+            label: pt.getAttribute('label') || '',
+            text: pt.textContent.trim()
+        }))
+    }));
+
+    scienceQuizQuestions = Array.from(doc.querySelectorAll('quiz > question')).map(q => ({
+        q: q.querySelector('prompt')?.textContent?.trim() || '',
+        options: Array.from(q.querySelectorAll('option')).map(o => o.textContent.trim()),
+        correct: Number(q.getAttribute('correct') || 0),
+        explanation: q.querySelector('explanation')?.textContent?.trim() || ''
+    }));
+}
 
 function renderHumanOriginsStages() {
     const btnRow = document.getElementById('origins-stage-buttons');
@@ -93,36 +140,120 @@ function renderHumanOriginsStages() {
     }).join('');
 
     const current = humanOriginsStages[activeOriginStageIdx] || humanOriginsStages[0];
+    const evidenceHtml = (current.evidence || []).length ? `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+            ${current.evidence.map(ev => `
+                <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col justify-between space-y-2">
+                    <div class="space-y-1">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">${ev.tag}</span>
+                        <h5 class="text-sm font-bold text-white leading-snug">${ev.heading}</h5>
+                        <p class="text-xs text-slate-300 leading-relaxed">${ev.detail}</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/80 text-[11px] text-gold-400 font-medium">${ev.ref}</div>
+                </div>
+            `).join('')}
+        </div>
+    ` : '';
+
     detailBox.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${current.era}</span>
-            <span class="text-xs font-medium text-emerald-400">📍 ${current.region}</span>
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${current.era}</span>
+                <span class="text-xs font-medium text-emerald-400">📍 ${current.region}</span>
+            </div>
+            ${current.arabicTitle ? `<span class="font-arabic text-xl text-gold-400" dir="rtl">${current.arabicTitle}</span>` : ''}
         </div>
         <h4 class="text-base sm:text-lg font-bold text-white">${current.title}</h4>
         <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${current.summary}</p>
+        ${evidenceHtml}
         <div class="pt-2.5 border-t border-slate-800 text-xs text-gold-400 font-medium">
             ✦ Key Insight: <span class="text-slate-200 font-normal">${current.keyTakeaway}</span>
         </div>
     `;
 }
 
-function selectOriginStage(idx) {
-    activeOriginStageIdx = idx;
-    renderHumanOriginsStages();
+function renderScienceAstronomy() {
+    const container = document.getElementById('science-astronomy-container');
+    if (!container || !scienceAstronomyTopics.length) return;
+
+    container.innerHTML = scienceAstronomyTopics.map(topic => `
+        <article class="rounded-2xl bg-slate-950/85 border border-slate-800 p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">${topic.badge}</span>
+                <span class="font-arabic text-xl text-gold-400" dir="rtl">${topic.arabicTitle}</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-white">${topic.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${topic.summary}</p>
+            <div class="space-y-2 pt-2 border-t border-slate-800/80">
+                ${topic.points.map(pt => `
+                    <div class="rounded-xl bg-slate-900/90 border border-slate-800/80 p-3 text-xs space-y-0.5">
+                        <div class="font-bold text-emerald-400">${pt.label}</div>
+                        <p class="text-slate-300 leading-relaxed">${pt.text}</p>
+                    </div>
+                `).join('')}
+            </div>
+        </article>
+    `).join('');
 }
 
-function selectScienceModule(modKey) {
-    document.querySelectorAll('[data-sci-panel]').forEach(panel => {
-        panel.classList.toggle('hidden', panel.dataset.sciPanel !== modKey);
+function renderScienceQuiz() {
+    const container = document.getElementById('science-quiz-container');
+    const scoreBadge = document.getElementById('science-quiz-score');
+    if (!container || !scienceQuizQuestions.length) return;
+
+    let correctCount = 0;
+    Object.keys(scienceQuizAnswers).forEach(k => {
+        const idx = Number(k);
+        if (scienceQuizAnswers[idx] === scienceQuizQuestions[idx].correct) correctCount++;
     });
 
-    document.querySelectorAll('[data-sci-btn]').forEach(btn => {
-        const active = btn.dataset.sciBtn === modKey;
-        btn.className = active
-            ? 'sci-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-400 text-slate-950 transition-colors'
-            : 'sci-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-cyan-500/40 transition-colors';
-    });
+    if (scoreBadge) {
+        const answered = Object.keys(scienceQuizAnswers).length;
+        scoreBadge.textContent = answered > 0 ? `Score: ${correctCount} / ${scienceQuizQuestions.length}` : 'Interactive Drill';
+    }
+
+    container.innerHTML = scienceQuizQuestions.map((item, qIdx) => {
+        const chosen = scienceQuizAnswers[qIdx];
+        const hasAnswered = chosen !== undefined;
+        return `
+            <div class="rounded-xl bg-slate-900/85 border border-slate-800 p-4 flex flex-col justify-between space-y-3">
+                <div class="space-y-2.5">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Question 0${qIdx + 1}</span>
+                    <p class="text-xs sm:text-sm font-semibold text-white leading-snug">${item.q}</p>
+                    <div class="space-y-1.5 pt-1">
+                        ${item.options.map((opt, oIdx) => {
+                            let btnStyle = 'bg-slate-950 border-slate-800 text-slate-300 hover:border-cyan-500/40';
+                            if (hasAnswered) {
+                                if (oIdx === item.correct) btnStyle = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold';
+                                else if (oIdx === chosen) btnStyle = 'bg-rose-500/20 border-rose-400 text-rose-200';
+                                else btnStyle = 'bg-slate-950/60 border-slate-800/60 text-slate-500';
+                            }
+                            return `
+                                <button type="button" onclick="answerScienceQuiz(${qIdx}, ${oIdx})"
+                                    class="w-full text-left px-3 py-2 rounded-lg border text-xs transition-colors ${btnStyle}">
+                                    ${opt}
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+                ${hasAnswered ? `
+                    <div class="pt-2 border-t border-slate-800 text-[11px] text-slate-300 leading-relaxed">
+                        <span class="font-bold ${chosen === item.correct ? 'text-emerald-400' : 'text-amber-300'}">
+                            ${chosen === item.correct ? '✓ Verified:' : '✦ Note:'}
+                        </span> ${item.explanation}
+                    </div>
+                ` : ''}
+            </div>
+        `;
+    }).join('');
 }
+
+function answerScienceQuiz(qIdx, oIdx) {
+    scienceQuizAnswers[qIdx] = oIdx;
+    renderScienceQuiz();
+}
+
 
 /* ========================================================= */
 /* SEERAH MODULE (XML LOADER + MAP + TIMELINE)               */
