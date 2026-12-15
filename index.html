@@ -380,7 +380,7 @@
     </section>
 
     <!-- ===================================================== -->
-    <!-- VIEW 5: DALĀ'IL AL-NUBUWWĀH                            -->
+    <!-- VIEW 5: DALĀ'IL AL-NUBUWWĀH (XML-BACKED)              -->
     <!-- ===================================================== -->
     <section id="dalail-nubuwwah-view" class="hidden max-w-6xl mx-auto px-4 py-8 space-y-6">
         <div class="glass-panel rounded-3xl p-6 border-gold-500/30 space-y-4">
@@ -399,21 +399,22 @@
                     <button type="button" data-dalail-btn="1" onclick="selectDalailUnit(1)" class="dalail-tier-btn shrink-0 w-9 h-9 rounded-full text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800 hover:border-gold-500/40 transition-all">2</button>
                     <button type="button" data-dalail-btn="2" onclick="selectDalailUnit(2)" class="dalail-tier-btn shrink-0 w-9 h-9 rounded-full text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800 hover:border-gold-500/40 transition-all">3</button>
                 </div>
-                <span id="dalail-unit-label" class="text-xs font-semibold text-gold-400">Unit 1: Prophetic Character &amp; Integrity</span>
+                <span id="dalail-unit-label" class="text-xs font-semibold text-gold-400">Unit 01 • Prophetic Character &amp; Integrity</span>
             </div>
         </div>
 
-        <div data-dalail-panel="0" class="glass-panel rounded-2xl p-6 space-y-2">
-            <h2 class="text-lg font-bold text-white">Unit 1: Prophetic Character &amp; Integrity</h2>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Consistent moral uprightness before and after prophethood, trustworthiness in adversarial environments, and transformative impact on companions.</p>
-        </div>
-        <div data-dalail-panel="1" class="hidden glass-panel rounded-2xl p-6 space-y-2">
-            <h2 class="text-lg font-bold text-white">Unit 2: Prophetic Foreknowledge &amp; Historical Fulfillments</h2>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Authenticated reports and Qur'anic passages addressing future events, communal turning points, and historical outcomes.</p>
-        </div>
-        <div data-dalail-panel="2" class="hidden glass-panel rounded-2xl p-6 space-y-2">
-            <h2 class="text-lg font-bold text-white">Unit 3: Scriptural Coherence &amp; Enduring Legacy</h2>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Preservation of the Qur'anic text, clarity of monotheistic teaching, and durable spiritual and ethical civilization.</p>
+        <!-- Dynamic Unit Detail Card -->
+        <div id="dalail-unit-detail"></div>
+
+        <!-- Dynamic Concept Check Quiz -->
+        <div class="glass-panel rounded-2xl p-5 sm:p-6 border-cyan-500/25 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-lg font-bold text-white">Dalā'il Concept Check</h2>
+                <span id="dalail-quiz-score" class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                    Interactive Drill
+                </span>
+            </div>
+            <div id="dalail-quiz-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
         </div>
     </section>
 
