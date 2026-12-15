@@ -11,9 +11,12 @@ let humanOriginsStages = [];
 let seerahMapPins = [];
 let seerahMilestones = [];
 let dalailUnitTitles = [
-    'Unit 1: Prophetic Character & Integrity',
-    'Unit 2: Prophetic Foreknowledge & Historical Fulfillments',
-    'Unit 3: Scriptural Coherence & Enduring Legacy'
+    'Unit 01 • Prophetic Character & Pre-Mission Integrity',
+    'Unit 02 • Quranic Inimitability (I\'jāz)',
+    'Unit 03 • Unseen Knowledge & Fulfilled Prophecies',
+    'Unit 04 • Historical & Social Transformation',
+    'Unit 05 • Material, Sensory & Spiritual Signs',
+    'Unit 06 • Classical Canon & Methodological Synthesis'
 ];
 let mirajProphetsData = [];
 let ibrahimArcsData = [];
@@ -453,20 +456,6 @@ function switchView(viewName) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function selectDalailUnit(unitIndex) {
-    document.querySelectorAll('[data-dalail-panel]').forEach(panel => {
-        panel.classList.toggle('hidden', Number(panel.dataset.dalailPanel) !== unitIndex);
-    });
-    document.querySelectorAll('[data-dalail-btn]').forEach(btn => {
-        const isActive = Number(btn.dataset.dalailBtn) === unitIndex;
-        btn.className = isActive
-            ? 'dalail-tier-btn shrink-0 w-9 h-9 rounded-full text-xs font-bold bg-gold-400 text-slate-950 shadow-md shadow-gold-500/25 transition-all'
-            : 'dalail-tier-btn shrink-0 w-9 h-9 rounded-full text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800 hover:border-gold-500/40 transition-all';
-    });
-    const label = document.getElementById('dalail-unit-label');
-    if (label && dalailUnitTitles[unitIndex]) label.textContent = dalailUnitTitles[unitIndex];
-}
-
 function selectTamkeenPillar(pillarKey) {
     document.querySelectorAll('[data-tamkeen-panel]').forEach(panel => {
         panel.classList.toggle('hidden', panel.dataset.tamkeenPanel !== pillarKey);
@@ -831,6 +820,10 @@ async function loadDalailXML(url = './dalail.xml') {
         }
     }));
 
+    if (dalailUnitsData.length) {
+        dalailUnitTitles = dalailUnitsData.map(u => u.shortTitle || u.title);
+    }
+
     dalailQuizQuestions = Array.from(doc.querySelectorAll('quiz > question')).map(q => ({
         q: q.querySelector('prompt')?.textContent?.trim() || '',
         options: Array.from(q.querySelectorAll('option')).map(o => o.textContent.trim()),
@@ -845,7 +838,7 @@ function renderDalailUnit() {
     if (!box || !dalailUnitsData.length) return;
 
     const unit = dalailUnitsData[activeDalailUnitIdx] || dalailUnitsData[0];
-    if (label) label.textContent = unit.shortTitle || unit.title;
+    if (label) label.textContent = unit.shortTitle || dalailUnitTitles[activeDalailUnitIdx] || unit.title;
 
     document.querySelectorAll('[data-dalail-btn]').forEach(btn => {
         const isActive = Number(btn.dataset.dalailBtn) === activeDalailUnitIdx;
@@ -968,8 +961,6 @@ function answerDalailQuiz(qIdx, oIdx) {
     renderDalailQuiz();
 }
 
-
-
 /* ========================================================= */
 /* EXPOSE GLOBAL HANDLERS & BOOTSTRAP                      */
 /* ========================================================= */
@@ -986,6 +977,7 @@ Object.assign(window, {
     filterSeerah,
     switchView,
     selectDalailUnit,
+    answerDalailQuiz,
     selectTamkeenPillar,
     updateTamkeenChecklist,
     selectMirajProphet,
@@ -1036,6 +1028,12 @@ async function bootstrap() {
         console.warn('Using JS fallback for Seerah data:', err.message || err);
     }
 
+    try {
+        await loadDalailXML('./dalail.xml');
+    } catch (err) {
+        console.warn('Using fallback for Dalā\'il data:', err.message || err);
+    }
+
     renderMapPins();
     updateMapInspector();
     renderSeerahTimeline();
@@ -1043,6 +1041,9 @@ async function bootstrap() {
     renderAqeedahSchoolPills();
     renderAqeedahSchoolDetail();
     renderAqeedahQuiz();
+
+    renderDalailUnit();
+    renderDalailQuiz();
 
     renderHumanOriginsStages();
     renderAnbiyaModule();
