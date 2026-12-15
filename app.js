@@ -791,6 +791,186 @@ function answerAqeedahQuiz(qIdx, oIdx) {
 }
 
 /* ========================================================= */
+/* DALĀ'IL AL-NUBUWWAH MODULE (XML-BACKED)                   */
+/* ========================================================= */
+let dalailUnitsData = [];
+let dalailQuizQuestions = [];
+let activeDalailUnitIdx = 0;
+let dalailQuizAnswers = {};
+
+async function loadDalailXML(url = './dalail.xml') {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const xmlText = await res.text();
+    const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+    if (doc.querySelector('parsererror')) throw new Error('Invalid XML in dalail.xml');
+
+    dalailUnitsData = Array.from(doc.querySelectorAll('units > unit')).map(el => ({
+        index: Number(el.getAttribute('index') || 0),
+        number: el.getAttribute('number') || '1',
+        badge: el.getAttribute('badge') || '',
+        shortTitle: el.getAttribute('shortTitle') || '',
+        title: el.querySelector('title')?.textContent?.trim() || '',
+        arabicTitle: el.querySelector('arabicTitle')?.textContent?.trim() || '',
+        summary: el.querySelector('summary')?.textContent?.trim() || '',
+        evidence: Array.from(el.querySelectorAll('evidence > item')).map(item => ({
+            tag: item.querySelector('tag')?.textContent?.trim() || '',
+            heading: item.querySelector('heading')?.textContent?.trim() || '',
+            detail: item.querySelector('detail')?.textContent?.trim() || '',
+            ref: item.querySelector('ref')?.textContent?.trim() || ''
+        })),
+        anchor: {
+            arabic: el.querySelector('arabicAnchor > arabic')?.textContent?.trim() || '',
+            ref: el.querySelector('arabicAnchor > ref')?.textContent?.trim() || '',
+            translation: el.querySelector('arabicAnchor > translation')?.textContent?.trim() || '',
+            roots: Array.from(el.querySelectorAll('arabicAnchor > roots > root')).map(r => ({
+                word: r.getAttribute('word') || '',
+                root: r.getAttribute('root') || '',
+                meaning: r.getAttribute('meaning') || ''
+            }))
+        }
+    }));
+
+    dalailQuizQuestions = Array.from(doc.querySelectorAll('quiz > question')).map(q => ({
+        q: q.querySelector('prompt')?.textContent?.trim() || '',
+        options: Array.from(q.querySelectorAll('option')).map(o => o.textContent.trim()),
+        correct: Number(q.getAttribute('correct') || 0),
+        explanation: q.querySelector('explanation')?.textContent?.trim() || ''
+    }));
+}
+
+function renderDalailUnit() {
+    const box = document.getElementById('dalail-unit-detail');
+    const label = document.getElementById('dalail-unit-label');
+    if (!box || !dalailUnitsData.length) return;
+
+    const unit = dalailUnitsData[activeDalailUnitIdx] || dalailUnitsData[0];
+    if (label) label.textContent = unit.shortTitle || unit.title;
+
+    document.querySelectorAll('[data-dalail-btn]').forEach(btn => {
+        const isActive = Number(btn.dataset.dalailBtn) === activeDalailUnitIdx;
+        btn.className = isActive
+            ? 'dalail-tier-btn shrink-0 w-9 h-9 rounded-full text-xs font-bold bg-gold-400 text-slate-950 shadow-md shadow-gold-500/25 transition-all'
+            : 'dalail-tier-btn shrink-0 w-9 h-9 rounded-full text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800 hover:border-gold-500/40 transition-all';
+    });
+
+    box.innerHTML = `
+        <article class="glass-panel rounded-2xl p-5 sm:p-6 border-gold-500/35 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-400">${unit.badge}</span>
+                    <h2 class="font-serif text-xl sm:text-2xl font-bold text-white mt-0.5">${unit.title}</h2>
+                </div>
+                <span class="font-arabic text-2xl sm:text-3xl text-gold-400" dir="rtl">${unit.arabicTitle}</span>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${unit.summary}</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                ${unit.evidence.map(ev => `
+                    <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col justify-between space-y-2.5">
+                        <div class="space-y-1.5">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">${ev.tag}</span>
+                            <h3 class="text-sm font-bold text-white leading-snug">${ev.heading}</h3>
+                            <p class="text-xs text-slate-300 leading-relaxed">${ev.detail}</p>
+                        </div>
+                        <div class="pt-2 border-t border-slate-800/80 text-[11px] font-medium text-gold-400">
+                            ${ev.ref}
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+
+            <div class="rounded-2xl bg-slate-950/90 border border-gold-500/30 p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-bold uppercase tracking-wider text-gold-400">Scriptural Anchor • ${unit.anchor.ref}</span>
+                    <span class="font-arabic text-sm text-gold-400">الدَّلِيلُ النَّقْلِيّ</span>
+                </div>
+                <p class="font-arabic text-xl sm:text-2xl text-white leading-loose text-right" dir="rtl">${unit.anchor.arabic}</p>
+                <p class="text-xs sm:text-sm text-slate-300 italic pt-2 border-t border-slate-800/90">"${unit.anchor.translation}"</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+                    ${unit.anchor.roots.map(r => `
+                        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="text-xs font-bold text-gold-400">Root: ${r.root}</div>
+                                <div class="text-xs text-slate-300">${r.meaning}</div>
+                            </div>
+                            <span class="font-arabic text-xl text-white shrink-0" dir="rtl">${r.word}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        </article>
+    `;
+}
+
+function selectDalailUnit(unitIndex) {
+    activeDalailUnitIdx = Number(unitIndex) || 0;
+    renderDalailUnit();
+}
+
+function renderDalailQuiz() {
+    const container = document.getElementById('dalail-quiz-container');
+    const scoreBadge = document.getElementById('dalail-quiz-score');
+    if (!container || !dalailQuizQuestions.length) return;
+
+    let correctCount = 0;
+    Object.keys(dalailQuizAnswers).forEach(k => {
+        const idx = Number(k);
+        if (dalailQuizAnswers[idx] === dalailQuizQuestions[idx].correct) correctCount++;
+    });
+
+    if (scoreBadge) {
+        const answered = Object.keys(dalailQuizAnswers).length;
+        scoreBadge.textContent = answered > 0 ? `Score: ${correctCount} / ${dalailQuizQuestions.length}` : 'Interactive Drill';
+    }
+
+    container.innerHTML = dalailQuizQuestions.map((item, qIdx) => {
+        const chosen = dalailQuizAnswers[qIdx];
+        const hasAnswered = chosen !== undefined;
+        return `
+            <div class="rounded-xl bg-slate-900/85 border border-slate-800 p-4 flex flex-col justify-between space-y-3">
+                <div class="space-y-2.5">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Question 0${qIdx + 1}</span>
+                    <p class="text-xs sm:text-sm font-semibold text-white leading-snug">${item.q}</p>
+                    <div class="space-y-1.5 pt-1">
+                        ${item.options.map((opt, oIdx) => {
+                            let btnStyle = 'bg-slate-950 border-slate-800 text-slate-300 hover:border-gold-500/40';
+                            if (hasAnswered) {
+                                if (oIdx === item.correct) btnStyle = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold';
+                                else if (oIdx === chosen) btnStyle = 'bg-rose-500/20 border-rose-400 text-rose-200';
+                                else btnStyle = 'bg-slate-950/60 border-slate-800/60 text-slate-500';
+                            }
+                            return `
+                                <button type="button" onclick="answerDalailQuiz(${qIdx}, ${oIdx})"
+                                    class="w-full text-left px-3 py-2 rounded-lg border text-xs transition-colors ${btnStyle}">
+                                    ${opt}
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+                ${hasAnswered ? `
+                    <div class="pt-2 border-t border-slate-800 text-[11px] text-slate-300 leading-relaxed">
+                        <span class="font-bold ${chosen === item.correct ? 'text-emerald-400' : 'text-amber-300'}">
+                            ${chosen === item.correct ? '✓ Verified:' : '✦ Note:'}
+                        </span> ${item.explanation}
+                    </div>
+                ` : ''}
+            </div>
+        `;
+    }).join('');
+}
+
+function answerDalailQuiz(qIdx, oIdx) {
+    dalailQuizAnswers[qIdx] = oIdx;
+    renderDalailQuiz();
+}
+
+
+
+/* ========================================================= */
 /* EXPOSE GLOBAL HANDLERS & BOOTSTRAP                      */
 /* ========================================================= */
 Object.assign(window, {
