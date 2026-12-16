@@ -45,9 +45,9 @@
         <div id="scroll-progress-bar" class="h-full w-0 bg-gradient-to-r from-gold-500 via-emerald-400 to-cyan-400 transition-all duration-150"></div>
     </div>
 
-    <!-- Top Navigation Header -->
+    <!-- Top Navigation Header (Study Pins Removed) -->
     <header class="sticky top-0 z-40 glass-panel border-b border-gold-500/20">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <button type="button" onclick="switchView('academy')" class="flex items-center gap-2.5 text-left group">
                 <span class="w-9 h-9 rounded-xl bg-gold-500/15 border border-gold-500/40 flex items-center justify-center font-arabic text-lg text-gold-400 group-hover:border-gold-400 transition-colors">
                     ح
@@ -58,31 +58,7 @@
                 </div>
             </button>
 
-            <nav aria-label="Primary Modules" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                <button id="tab-academy" type="button" onclick="switchView('academy')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold-500 text-slate-950 transition-colors shrink-0">
-                    Academy
-                </button>
-                <button type="button" onclick="switchView('seerah')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700 hover:border-gold-500/50 transition-colors shrink-0">
-                    Seerah
-                </button>
-                <button type="button" onclick="switchView('aqeedah')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700 hover:border-gold-500/50 transition-colors shrink-0">
-                    Aqeedah
-                </button>
-                <button type="button" onclick="switchView('anbiya')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700 hover:border-gold-500/50 transition-colors shrink-0">
-                    Al-Anbiyā'
-                </button>
-                <button type="button" onclick="switchView('dalail')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700 hover:border-gold-500/50 transition-colors shrink-0">
-                    Dalā'il
-                </button>
-                <button type="button" onclick="switchView('science')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700 hover:border-cyan-500/50 transition-colors shrink-0">
-                    Science
-                </button>
-                <button type="button" onclick="switchView('tamkeen')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700 hover:border-emerald-500/50 transition-colors shrink-0">
-                    Al-Tamkeen
-                </button>
-            </nav>
-
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 shrink-0">
                 <button type="button" onclick="cycleLanguage()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-gold-400 border border-gold-500/30 hover:border-gold-400 transition-colors">
                     EN / AR
                 </button>
@@ -97,61 +73,189 @@
     <!-- VIEW 1: BAYT AL-HIKMAH ACADEMY (MAIN)                 -->
     <!-- ===================================================== -->
     <main id="bayt-al-hikmah-main" class="max-w-6xl mx-auto px-4 py-8 space-y-10">
-        <!-- Hero Banner -->
-        <section class="glass-panel rounded-3xl p-6 sm:p-8 border-gold-500/30 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest bg-gold-500/15 text-gold-400 border border-gold-500/35">
-                    Classical Scholarship • Sacred History • Empirical Inquiry
-                </span>
-                <span class="font-arabic text-2xl sm:text-3xl text-gold-400" dir="rtl">بَيْتُ الحِكْمَةِ</span>
-            </div>
-            <h1 class="font-serif text-2xl sm:text-4xl font-bold text-white leading-tight">
-                Structured Study Across Classical Texts, Prophetic Biography, Creed &amp; Natural Science
-            </h1>
-            <p class="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
-                Explore modular study syllabi, interactive timelines, comparative creed matrices, prophetic narratives, and scientific inquiry in a distraction-free dark sanctuary layout.
-            </p>
-
-            <!-- Horizontal Swipeable Study Track -->
-            <div class="pt-2 space-y-3">
-                <div id="islamicSliderTrack" class="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2">
-                    <article class="snap-center shrink-0 w-72 sm:w-80 rounded-2xl bg-slate-900/90 border border-gold-500/30 p-4 space-y-2">
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-gold-400">01 • Prophetic Biography</div>
-                        <h2 class="text-base font-bold text-white">Sīrah Nabawiyyah (63 Years)</h2>
-                        <p class="text-xs text-slate-300 leading-relaxed">32 verified milestones with an interactive SVG map, source references, and Arabic root analysis.</p>
-                        <button type="button" onclick="switchView('seerah')" class="pt-1 text-xs font-bold text-gold-400 hover:text-gold-300">
-                            Open Seerah Module →
-                        </button>
-                    </article>
-
-                    <article class="snap-center shrink-0 w-72 sm:w-80 rounded-2xl bg-slate-900/90 border border-emerald-500/30 p-4 space-y-2">
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">02 • Doctrinal Schools</div>
-                        <h2 class="text-base font-bold text-white">Comparative 'Aqīdah</h2>
-                        <p class="text-xs text-slate-300 leading-relaxed">Examine foundational methodologies, historical origins, key terminologies, and interactive drills.</p>
-                        <button type="button" onclick="switchView('aqeedah')" class="pt-1 text-xs font-bold text-emerald-400 hover:text-emerald-300">
-                            Open Aqeedah Hub →
-                        </button>
-                    </article>
-
-                    <article class="snap-center shrink-0 w-72 sm:w-80 rounded-2xl bg-slate-900/90 border border-amber-500/30 p-4 space-y-2">
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">03 • Qur'anic Narratives</div>
-                        <h2 class="text-base font-bold text-white">Qiṣaṣ al-Anbiyā' &amp; Mi'rāj</h2>
-                        <p class="text-xs text-slate-300 leading-relaxed">Trace prophetic heavens, Sūrah structures, Qur'anic anchors, and thematic arcs.</p>
-                        <button type="button" onclick="switchView('anbiya')" class="pt-1 text-xs font-bold text-amber-300 hover:text-amber-200">
-                            Open Al-Anbiyā' →
-                        </button>
-                    </article>
-
-                    <article class="snap-center shrink-0 w-72 sm:w-80 rounded-2xl bg-slate-900/90 border border-cyan-500/30 p-4 space-y-2">
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">04 • Empirical &amp; Historical</div>
-                        <h2 class="text-base font-bold text-white">Science &amp; Human Origins</h2>
-                        <p class="text-xs text-slate-300 leading-relaxed">Step through paleoanthropological eras, regional contexts, and key scientific takeaways.</p>
-                        <button type="button" onclick="switchView('science')" class="pt-1 text-xs font-bold text-cyan-400 hover:text-cyan-300">
-                            Open Science Hub →
-                        </button>
-                    </article>
+        <!-- Hero Banner & All Study Module Thumbnails -->
+        <section class="glass-panel rounded-3xl p-6 sm:p-8 border-gold-500/30 space-y-6">
+            <div class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest bg-gold-500/15 text-gold-400 border border-gold-500/35">
+                        Classical Scholarship • Sacred History • Empirical Inquiry
+                    </span>
+                    <span class="font-arabic text-2xl sm:text-3xl text-gold-400" dir="rtl">بَيْتُ الحِكْمَةِ</span>
                 </div>
-                <div id="islamicSliderDots" class="flex items-center justify-center gap-2"></div>
+                <h1 class="font-serif text-2xl sm:text-4xl font-bold text-white leading-tight">
+                    Structured Study Across Classical Texts, Prophetic Biography, Creed &amp; Natural Science
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
+                    Explore modular study syllabi, interactive timelines, comparative creed matrices, prophetic narratives, and scientific inquiry in a distraction-free dark sanctuary layout.
+                </p>
+            </div>
+
+            <!-- Study Tracks Thumbnail Grid (All 6 Modules) -->
+            <div class="pt-2 space-y-4">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-400">Study Tracks</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-0.5">Explore All Modules</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- 01: Seerah -->
+                    <button type="button" onclick="switchView('seerah')" class="group text-left rounded-2xl bg-slate-900/90 border border-gold-500/30 hover:border-gold-400 p-4 sm:p-5 flex items-start justify-between gap-4 transition-all hover:bg-slate-900">
+                        <div class="space-y-1.5 flex-1">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-gold-400">01 • Sīrah Nabawiyyah</div>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Prophetic Biography, 63 Years, interactive atlas &amp; timeline
+                            </p>
+                            <div class="pt-1.5 text-xs font-bold text-gold-400 group-hover:translate-x-0.5 transition-transform">
+                                Open Module →
+                            </div>
+                        </div>
+                        <!-- Custom Thumbnail: Historical Map & Compass -->
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl shrink-0 overflow-hidden border border-gold-500/40 bg-amber-950/60 shadow-inner">
+                            <svg viewBox="0 0 80 80" class="w-full h-full" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="thumbSeerah" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#E7D2A8" />
+                                        <stop offset="100%" stop-color="#B89356" />
+                                    </linearGradient>
+                                </defs>
+                                <rect width="80" height="80" fill="url(#thumbSeerah)" />
+                                <path d="M0 15 L25 55 L14 80 L0 80 Z" fill="#3B6E8C" opacity="0.7" />
+                                <path d="M22 25 Q45 35 58 62" fill="none" stroke="#8B3A2B" stroke-width="2" stroke-dasharray="3 2" />
+                                <circle cx="38" cy="42" r="4" fill="#991B1B" stroke="#FEF3C7" stroke-width="1.5" />
+                                <circle cx="48" cy="56" r="3.5" fill="#065F46" stroke="#FEF3C7" stroke-width="1.5" />
+                                <circle cx="62" cy="18" r="10" fill="none" stroke="#78350F" stroke-width="1" opacity="0.6" />
+                                <path d="M62 10 L64 18 L62 26 L60 18 Z" fill="#78350F" opacity="0.7" />
+                            </svg>
+                        </div>
+                    </button>
+
+                    <!-- 02: Comparative 'Aqidah -->
+                    <button type="button" onclick="switchView('aqeedah')" class="group text-left rounded-2xl bg-slate-900/90 border border-emerald-500/30 hover:border-emerald-400 p-4 sm:p-5 flex items-start justify-between gap-4 transition-all hover:bg-slate-900">
+                        <div class="space-y-1.5 flex-1">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">02 • Comparative 'Aqīdah</div>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Foundations of Belief, Doctrinal Schools &amp; Methodology
+                            </p>
+                            <div class="pt-1.5 text-xs font-bold text-emerald-400 group-hover:translate-x-0.5 transition-transform">
+                                Open Module →
+                            </div>
+                        </div>
+                        <!-- Custom Thumbnail: Geometric Octagram Mandala -->
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl shrink-0 overflow-hidden border border-emerald-500/40 bg-emerald-950/70 shadow-inner">
+                            <svg viewBox="0 0 80 80" class="w-full h-full" aria-hidden="true">
+                                <rect width="80" height="80" fill="#142621" />
+                                <rect x="18" y="18" width="44" height="44" fill="none" stroke="#D4AF37" stroke-width="1.8" />
+                                <rect x="18" y="18" width="44" height="44" fill="none" stroke="#34D399" stroke-width="1.8" transform="rotate(45 40 40)" />
+                                <circle cx="40" cy="40" r="14" fill="#0B1915" stroke="#FBBF24" stroke-width="1.5" />
+                                <circle cx="40" cy="40" r="5" fill="#D4AF37" />
+                            </svg>
+                        </div>
+                    </button>
+
+                    <!-- 03: Qisas al-Anbiya' -->
+                    <button type="button" onclick="switchView('anbiya')" class="group text-left rounded-2xl bg-slate-900/90 border border-amber-500/30 hover:border-amber-400 p-4 sm:p-5 flex items-start justify-between gap-4 transition-all hover:bg-slate-900">
+                        <div class="space-y-1.5 flex-1">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">03 • Qiṣaṣ al-Anbiyā'</div>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Prophetic Narratives, Qur'anic Arcs &amp; Al-Mi'rāj Matrix
+                            </p>
+                            <div class="pt-1.5 text-xs font-bold text-amber-300 group-hover:translate-x-0.5 transition-transform">
+                                Open Module →
+                            </div>
+                        </div>
+                        <!-- Custom Thumbnail: Crescent Night & Celestial Ascension -->
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl shrink-0 overflow-hidden border border-amber-500/40 bg-indigo-950 shadow-inner">
+                            <svg viewBox="0 0 80 80" class="w-full h-full" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="thumbAnbiya" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#0F172A" />
+                                        <stop offset="100%" stop-color="#1E3A5F" />
+                                    </linearGradient>
+                                </defs>
+                                <rect width="80" height="80" fill="url(#thumbAnbiya)" />
+                                <path d="M22 18 A11 11 0 1 0 33 29 A9 9 0 1 1 22 18 Z" fill="#FDE68A" />
+                                <circle cx="58" cy="20" r="1.5" fill="#FCD34D" />
+                                <circle cx="64" cy="34" r="1.2" fill="#E2E8F0" />
+                                <circle cx="16" cy="46" r="1.2" fill="#E2E8F0" />
+                                <path d="M28 76 L50 14 M42 76 L56 14" stroke="#93C5FD" stroke-width="1.5" opacity="0.7" />
+                                <path d="M31 66 L44 66 M34 56 L47 56 M38 46 L50 46 M41 36 L52 36 M45 26 L54 26" stroke="#FBBF24" stroke-width="1.5" />
+                            </svg>
+                        </div>
+                    </button>
+
+                    <!-- 04: Science & Human Origins -->
+                    <button type="button" onclick="switchView('science')" class="group text-left rounded-2xl bg-slate-900/90 border border-cyan-500/30 hover:border-cyan-400 p-4 sm:p-5 flex items-start justify-between gap-4 transition-all hover:bg-slate-900">
+                        <div class="space-y-1.5 flex-1">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">04 • Science &amp; Human Origins</div>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Empirical &amp; Historical Inquiry, paleoanthropological eras
+                            </p>
+                            <div class="pt-1.5 text-xs font-bold text-cyan-400 group-hover:translate-x-0.5 transition-transform">
+                                Open Module →
+                            </div>
+                        </div>
+                        <!-- Custom Thumbnail: Cosmos, Earth & Orbital Rings -->
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl shrink-0 overflow-hidden border border-cyan-500/40 bg-slate-950 shadow-inner">
+                            <svg viewBox="0 0 80 80" class="w-full h-full" aria-hidden="true">
+                                <rect width="80" height="80" fill="#060D1F" />
+                                <circle cx="16" cy="20" r="12" fill="#F59E0B" opacity="0.85" />
+                                <circle cx="16" cy="20" r="16" fill="none" stroke="#FCD34D" stroke-width="0.8" opacity="0.4" />
+                                <ellipse cx="46" cy="48" rx="26" ry="10" transform="rotate(-24 46 48)" fill="none" stroke="#38BDF8" stroke-width="1.2" opacity="0.7" />
+                                <circle cx="46" cy="48" r="11" fill="#0284C7" />
+                                <path d="M40 43 Q46 40 51 46 Q48 53 41 51 Z" fill="#34D399" opacity="0.85" />
+                                <circle cx="65" cy="18" r="1.5" fill="#BAE6FD" />
+                                <circle cx="24" cy="64" r="1.5" fill="#BAE6FD" />
+                            </svg>
+                        </div>
+                    </button>
+
+                    <!-- 05: Dala'il al-Nubuwwah -->
+                    <button type="button" onclick="switchView('dalail')" class="group text-left rounded-2xl bg-slate-900/90 border border-gold-500/30 hover:border-gold-400 p-4 sm:p-5 flex items-start justify-between gap-4 transition-all hover:bg-slate-900">
+                        <div class="space-y-1.5 flex-1">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-gold-400">05 • Dalā'il al-Nubuwwāh</div>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Signs of Prophethood, Scriptural Coherence &amp; Integrity
+                            </p>
+                            <div class="pt-1.5 text-xs font-bold text-gold-400 group-hover:translate-x-0.5 transition-transform">
+                                Open Module →
+                            </div>
+                        </div>
+                        <!-- Custom Thumbnail: Illuminated Classical Folio -->
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl shrink-0 overflow-hidden border border-gold-500/40 bg-amber-950/70 shadow-inner">
+                            <svg viewBox="0 0 80 80" class="w-full h-full" aria-hidden="true">
+                                <rect width="80" height="80" fill="#1C140D" />
+                                <rect x="12" y="14" width="27" height="52" rx="2" fill="#F3E5AB" stroke="#B45309" stroke-width="1.5" />
+                                <rect x="41" y="14" width="27" height="52" rx="2" fill="#EFE0A3" stroke="#B45309" stroke-width="1.5" />
+                                <rect x="16" y="19" width="19" height="8" fill="#D97706" opacity="0.4" />
+                                <rect x="45" y="19" width="19" height="8" fill="#D97706" opacity="0.4" />
+                                <path d="M16 33 H35 M16 39 H35 M16 45 H35 M16 51 H31 M45 33 H64 M45 39 H64 M45 45 H64 M45 51 H60" stroke="#78350F" stroke-width="1.6" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                    </button>
+
+                    <!-- 06: Al-Tamkeen Hub -->
+                    <button type="button" onclick="switchView('tamkeen')" class="group text-left rounded-2xl bg-slate-900/90 border border-emerald-500/30 hover:border-emerald-400 p-4 sm:p-5 flex items-start justify-between gap-4 transition-all hover:bg-slate-900">
+                        <div class="space-y-1.5 flex-1">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">06 • Al-Tamkeen Hub</div>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Grounded Capacity, Practice &amp; Daily Reflection Checklist
+                            </p>
+                            <div class="pt-1.5 text-xs font-bold text-emerald-400 group-hover:translate-x-0.5 transition-transform">
+                                Open Module →
+                            </div>
+                        </div>
+                        <!-- Custom Thumbnail: Geometric Discipline & Checklist Emblem -->
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl shrink-0 overflow-hidden border border-emerald-500/40 bg-emerald-950/60 shadow-inner">
+                            <svg viewBox="0 0 80 80" class="w-full h-full" aria-hidden="true">
+                                <rect width="80" height="80" fill="#0A1F1C" />
+                                <rect x="18" y="18" width="44" height="44" fill="none" stroke="#34D399" stroke-width="1.4" opacity="0.65" />
+                                <rect x="18" y="18" width="44" height="44" fill="none" stroke="#D4AF37" stroke-width="1.4" transform="rotate(45 40 40)" opacity="0.65" />
+                                <rect x="27" y="25" width="26" height="30" rx="3" fill="#061412" stroke="#6EE7B7" stroke-width="1.2" />
+                                <path d="M32 33 H48 M32 40 H48 M32 47 H44" stroke="#FCD34D" stroke-width="1.8" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                    </button>
+                </div>
             </div>
         </section>
 
@@ -394,14 +498,14 @@
                 </button>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-    <button type="button" data-dalail-btn="0" onclick="selectDalailUnit(0)" class="dalail-tier-btn shrink-0 w-9 h-9 rounded-full text-xs font-bold bg-gold-400 text-slate-950 shadow-md shadow-gold-500/25 transition-all">1</button>
-    <button type="button" data-dalail-btn="1" onclick="selectDalailUnit(1)" class="dalail-tier-btn shrink-0 w-9 h-9 rounded-full text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800 hover:border-gold-500/40 transition-all">2</button>
-    <button type="button" data-dalail-btn="2" onclick="selectDalailUnit(2)" class="dalail-tier-btn shrink-0 w-9 h-9 rounded-full text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800 hover:border-gold-500/40 transition-all">3</button>
-    <button type="button" data-dalail-btn="3" onclick="selectDalailUnit(3)" class="dalail-tier-btn shrink-0 w-9 h-9 rounded-full text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800 hover:border-gold-500/40 transition-all">4</button>
-    <button type="button" data-dalail-btn="4" onclick="selectDalailUnit(4)" class="dalail-tier-btn shrink-0 w-9 h-9 rounded-full text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800 hover:border-gold-500/40 transition-all">5</button>
-    <button type="button" data-dalail-btn="5" onclick="selectDalailUnit(5)" class="dalail-tier-btn shrink-0 w-9 h-9 rounded-full text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800 hover:border-gold-500/40 transition-all">6</button>
-</div>           
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                    <button type="button" data-dalail-btn="0" onclick="selectDalailUnit(0)" class="dalail-tier-btn shrink-0 w-9 h-9 rounded-full text-xs font-bold bg-gold-400 text-slate-950 shadow-md shadow-gold-500/25 transition-all">1</button>
+                    <button type="button" data-dalail-btn="1" onclick="selectDalailUnit(1)" class="dalail-tier-btn shrink-0 w-9 h-9 rounded-full text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800 hover:border-gold-500/40 transition-all">2</button>
+                    <button type="button" data-dalail-btn="2" onclick="selectDalailUnit(2)" class="dalail-tier-btn shrink-0 w-9 h-9 rounded-full text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800 hover:border-gold-500/40 transition-all">3</button>
+                    <button type="button" data-dalail-btn="3" onclick="selectDalailUnit(3)" class="dalail-tier-btn shrink-0 w-9 h-9 rounded-full text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800 hover:border-gold-500/40 transition-all">4</button>
+                    <button type="button" data-dalail-btn="4" onclick="selectDalailUnit(4)" class="dalail-tier-btn shrink-0 w-9 h-9 rounded-full text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800 hover:border-gold-500/40 transition-all">5</button>
+                    <button type="button" data-dalail-btn="5" onclick="selectDalailUnit(5)" class="dalail-tier-btn shrink-0 w-9 h-9 rounded-full text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800 hover:border-gold-500/40 transition-all">6</button>
+                </div>
                 <span id="dalail-unit-label" class="text-xs font-semibold text-gold-400">Unit 01 • Prophetic Character &amp; Integrity</span>
             </div>
         </div>
@@ -421,8 +525,7 @@
         </div>
     </section>
 
-        <div data-sci-panel="origins" class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
-     <!-- ===================================================== -->
+    <!-- ===================================================== -->
     <!-- VIEW 6: SCIENCE & HUMAN ORIGINS HUB (XML-BACKED)      -->
     <!-- ===================================================== -->
     <section id="science-hub-view" class="hidden max-w-6xl mx-auto px-4 py-8 space-y-6">
@@ -469,7 +572,6 @@
         </div>
     </section>
 
-
     <!-- ===================================================== -->
     <!-- VIEW 7: AL-TAMKEEN HUB (XML-BACKED)                   -->
     <!-- ===================================================== -->
@@ -512,8 +614,6 @@
             <div id="tamkeen-quiz-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
         </div>
     </section>
-
-
 
     <!-- ===================================================== -->
     <!-- MODALS                                                -->
@@ -583,5 +683,4 @@
     <!-- Module Entry Script (relative path matching ./sanctuary.css & ./seerah.xml) -->
     <script type="module" src="./app.js"></script>
 </body>
-
-        </html>
+</html>
